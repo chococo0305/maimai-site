@@ -1,0 +1,13 @@
+{
+  "name": "maimai-site-tests",
+  "private": true,
+  "description": "公開サイトの動作確認（Playwright）",
+  "scripts": {
+    "test": "playwright test",
+    "shots": "playwright test screenshots.spec.js",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

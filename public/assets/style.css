@@ -140,6 +140,7 @@ details p::before { content: "A. "; color: var(--navy); font-weight: 700; }
   .nav.open { display: flex; }
   .hero { padding: 60px 0; }
   .hero h1 { font-size: 1.6rem; }
+  .page-title h1 { font-size: 1.4rem; }
   .detail { grid-template-columns: 1fr; }
   .form-2col { grid-template-columns: 1fr; }
   .side-box { position: static; }
