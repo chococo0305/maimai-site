@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利回り計算シミュレーション｜まいまい不動産</title>
+<meta name="description" content="収益物件の表面利回り・実質利回り・ローン返済後のキャッシュフローを簡単に計算できます。">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .calc .form { max-width: none; margin: 0; }
+  .calc h2 { margin: 0 0 16px; color: var(--navy); font-size: 1.15rem; }
+  .unit { display: flex; align-items: center; gap: 8px; }
+  .unit span { white-space: nowrap; color: var(--muted); font-size: .9rem; }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  .result { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; position: sticky; top: 90px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .big div { background: #f1ede4; border-radius: 8px; padding: 16px; text-align: center; }
+  .big small { display: block; color: var(--muted); font-size: .8rem; }
+  .big strong { font-size: 1.9rem; color: var(--navy); }
+  .big .net strong { color: #b3261e; }
+  .res-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .res-table th, .res-table td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+  .res-table th { text-align: left; font-weight: 400; color: var(--muted); }
+  .res-table td { text-align: right; font-weight: 600; }
+  .res-table tr.total td, .res-table tr.total th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--navy); }
+  .minus { color: #b3261e; }
+  .note { font-size: .8rem; color: var(--muted); margin-top: 16px; }
+  @media (max-width: 800px) { .calc { grid-template-columns: 1fr; } .result { position: static; } }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>利回り計算シミュレーション</h1><p>収益物件の利回りと手残りをかんたん試算</p></div></div>
+
+<section>
+  <div class="container">
+    <div class="calc">
+      <form class="form" id="calc" onsubmit="return false">
+        <h2>物件・収入</h2>
+        <div class="form-row">
+          <label>物件価格</label>
+          <div class="unit"><input name="price" type="number" min="0" step="10" value="3000"><span>万円</span></div>
+        </div>
+        <div class="form-row">
+          <label>購入諸費用</label>
+          <div class="unit"><input name="cost" type="number" min="0" step="1" value="210"><span>万円</span></div>
+          <div class="hint">仲介手数料・登記費用・不動産取得税など。目安は物件価格の7%前後</div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>月額賃料（合計）</label>
+            <div class="unit"><input name="rent" type="number" min="0" step="0.1" value="15"><span>万円/月</span></div>
+          </div>
+          <div class="form-row">
+            <label>空室率</label>
+            <div class="unit"><input name="vacancy" type="number" min="0" max="100" step="1" value="5"><span>%</span></div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:12px">年間の経費</h2>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>管理費・修繕積立金</label>
+            <div class="unit"><input name="mgmt" type="number" min="0" step="0.1" value="18"><span>万円/年</span></div>
+          </div>
+          <div class="form-row">
+            <label>固定資産税・都市計画税</label>
+            <div class="unit"><input name="tax" type="number" min="0" step="0.1" value="10"><span>万円/年</span></div>
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>管理委託料</label>
+            <div class="unit"><input name="pm" type="number" min="0" max="100" step="0.5" value="5"><span>% (家賃収入比)</span></div>
+          </div>
+          <div class="form-row">
+            <label>その他（保険・修繕など）</label>
+            <div class="unit"><input name="other" type="number" min="0" step="0.1" value="5"><span>万円/年</span></div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:12px">ローン（使わない場合は借入額0）</h2>
+        <div class="form-row">
+          <label>借入額</label>
+          <div class="unit"><input name="loan" type="number" min="0" step="10" value="2500"><span>万円</span></div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>金利（年）</label>
+            <div class="unit"><input name="rate" type="number" min="0" step="0.05" value="2.0"><span>%</span></div>
+          </div>
+          <div class="form-row">
+            <label>返済期間</label>
+            <div class="unit"><input name="years" type="number" min="1" max="50" step="1" value="30"><span>年</span></div>
+          </div>
+        </div>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <div class="big">
+          <div><small>表面利回り</small><strong id="r-gross">-</strong></div>
+          <div class="net"><small>実質利回り</small><strong id="r-net">-</strong></div>
+        </div>
+        <table class="res-table">
+          <tr><th>満室時の年間家賃</th><td id="r-full"></td></tr>
+          <tr><th>空室損</th><td id="r-vac" class="minus"></td></tr>
+          <tr><th>年間経費</th><td id="r-exp" class="minus"></td></tr>
+          <tr class="total"><th>年間純収益（NOI）</th><td id="r-noi"></td></tr>
+          <tr><th>ローン返済（月 <span id="r-monthly"></span>）</th><td id="r-debt" class="minus"></td></tr>
+          <tr class="total"><th>年間キャッシュフロー（手残り）</th><td id="r-cf"></td></tr>
+          <tr><th>自己資金（頭金＋諸費用）</th><td id="r-equity"></td></tr>
+          <tr><th>自己資金利回り（CCR）</th><td id="r-ccr"></td></tr>
+        </table>
+        <p class="note">
+          表面利回り＝満室時年間家賃÷物件価格<br>
+          実質利回り＝（年間家賃−空室損−年間経費）÷（物件価格＋購入諸費用）<br>
+          ※税金（所得税・住民税）や減価償却、将来の家賃下落は考慮していない概算です。投資判断の際は担当者にご相談ください。
+        </p>
+        <a class="btn btn-accent" href="contact.html?topic=購入の相談" style="width:100%;text-align:center">収益物件について相談する</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script>
+  const form = document.getElementById("calc");
+  const q = new URLSearchParams(location.search);
+  if (q.get("price")) {
+    form.price.value = q.get("price");
+    form.cost.value = Math.round(q.get("price") * 0.07);
+    form.loan.value = Math.round(q.get("price") * 0.8 / 10) * 10;
+  }
+
+  const n = (name) => Math.max(0, parseFloat(form[name].value) || 0);
+  const man = (v) => (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "万円";
+  const pct = (v) => isFinite(v) ? v.toFixed(2) + "%" : "-";
+  const set = (id, text) => document.getElementById(id).textContent = text;
+
+  function calc() {
+    const price = n("price"), cost = n("cost");
+    const full = n("rent") * 12;
+    const vac = full * Math.min(n("vacancy"), 100) / 100;
+    const income = full - vac;
+    const exp = n("mgmt") + n("tax") + n("other") + income * n("pm") / 100;
+    const noi = income - exp;
+
+    const loan = Math.min(n("loan"), price + cost), years = Math.max(1, n("years")), r = n("rate") / 100 / 12, months = years * 12;
+    const monthly = loan === 0 ? 0 : r === 0 ? loan / months : loan * r / (1 - Math.pow(1 + r, -months));
+    const debt = monthly * 12;
+    const cf = noi - debt;
+    const equity = price + cost - loan;
+
+    set("r-gross", price ? pct(full / price * 100) : "-");
+    set("r-net", price + cost ? pct(noi / (price + cost) * 100) : "-");
+    set("r-full", man(full));
+    set("r-vac", man(-vac));
+    set("r-exp", man(-exp));
+    set("r-noi", man(noi));
+    set("r-monthly", man(monthly));
+    set("r-debt", man(-debt));
+    set("r-cf", man(cf));
+    document.getElementById("r-cf").style.color = cf < 0 ? "#b3261e" : "";
+    set("r-equity", man(equity));
+    set("r-ccr", equity > 0 ? pct(cf / equity * 100) : "-");
+  }
+  form.addEventListener("input", calc);
+  calc();
+</script>
+</body>
+</html>

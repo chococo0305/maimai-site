@@ -57,6 +57,8 @@
              href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}">この物件について問い合わせる</a>
           <a class="btn btn-accent" style="width:100%;text-align:center"
              href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}&topic=見学">見学を予約する</a>
+          <a class="btn" style="width:100%;text-align:center;margin-top:10px;background:#fff;color:var(--navy);border:2px solid var(--navy)"
+             href="yield.html?price=${p.price}">この物件で利回りを計算</a>
           <p style="margin:18px 0 0;text-align:center">お電話でのお問い合わせ<br>
             <strong style="font-size:1.3rem;color:var(--navy)">${COMPANY.tel}</strong><br>
             <span class="meta">${COMPANY.hours}</span></p>

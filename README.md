@@ -10,6 +10,7 @@ Cloudflare Workers（静的アセット）で公開する不動産売買サイ�
 | public/properties.html | 物件一覧（種別・価格で絞り込み） |
 | public/property.html | 物件詳細（`?id=物件ID`） |
 | public/assessment.html | 無料売却査定フォーム |
+| public/yield.html | 利回り計算シミュレーション（`?price=万円` で価格を初期入力） |
 | public/flow.html | 売買の流れ・FAQ |
 | public/company.html | 会社概要 |
 | public/contact.html | お問い合わせフォーム |

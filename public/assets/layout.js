@@ -15,6 +15,7 @@ const COMPANY = {
   const links = [
     ["index.html", "トップ"],
     ["properties.html", "物件を探す"],
+    ["yield.html", "利回り計算"],
     ["flow.html", "売買の流れ・FAQ"],
     ["company.html", "会社概要"],
     ["contact.html", "お問い合わせ"]
