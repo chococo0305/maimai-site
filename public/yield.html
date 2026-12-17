@@ -134,6 +134,12 @@
     form.cost.value = Math.round(q.get("price") * 0.07);
     form.loan.value = Math.round(q.get("price") * 0.8 / 10) * 10;
   }
+  if (q.get("rent")) form.rent.value = q.get("rent");
+  if (q.has("mgmt")) form.mgmt.value = q.get("mgmt");
+  if (q.get("price")) {
+    // 固定資産税・都市計画税は物件価格の0.3%を目安に仮入力
+    form.tax.value = Math.round(q.get("price") * 0.003 * 10) / 10;
+  }
 
   const n = (name) => Math.max(0, parseFloat(form[name].value) || 0);
   const man = (v) => (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "万円";

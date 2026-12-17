@@ -45,6 +45,10 @@
             ${row("築年月", p.built)}
             ${row("構造", p.structure)}
             ${row("駐車場", p.parking)}
+            ${p.rent ? row("満室時想定賃料", `月額 ${p.rent.toLocaleString()}万円（年額 ${(p.rent * 12).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万円）`) : ""}
+            ${p.rent ? row("表面利回り", grossYield(p).toFixed(2) + "%") : ""}
+            ${p.units ? row("総戸数", p.units + "戸") : ""}
+            ${p.occupancy ? row("現況", p.occupancy) : ""}
             ${row("取引態様", "仲介")}
             ${row("物件番号", p.id.toUpperCase())}
           </table>
@@ -52,13 +56,14 @@
         </div>
         <aside class="side-box">
           <div class="price" style="font-size:1.8rem">${formatPrice(p.price)}</div>
+          ${p.rent ? `<p style="margin:4px 0"><span class="yield-badge" style="margin:0">表面利回り ${grossYield(p).toFixed(2)}%</span></p>` : ""}
           <p class="meta">${p.layout !== "-" ? p.layout + "／" : ""}${p.station}</p>
           <a class="btn" style="width:100%;text-align:center;margin-bottom:10px"
              href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}">この物件について問い合わせる</a>
           <a class="btn btn-accent" style="width:100%;text-align:center"
              href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}&topic=見学">見学を予約する</a>
           <a class="btn" style="width:100%;text-align:center;margin-top:10px;background:#fff;color:var(--navy);border:2px solid var(--navy)"
-             href="yield.html?price=${p.price}">この物件で利回りを計算</a>
+             href="${yieldLink(p)}">この物件で利回りを計算</a>
           <p style="margin:18px 0 0;text-align:center">お電話でのお問い合わせ<br>
             <strong style="font-size:1.3rem;color:var(--navy)">${COMPANY.tel}</strong><br>
             <span class="meta">${COMPANY.hours}</span></p>

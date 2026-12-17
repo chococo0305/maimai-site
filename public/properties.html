@@ -15,7 +15,7 @@
   <div class="container">
     <div class="filters">
       <label>種別
-        <select id="f-type"><option value="">すべて</option><option>戸建て</option><option>マンション</option><option>土地</option></select>
+        <select id="f-type"><option value="">すべて</option><option>戸建て</option><option>マンション</option><option>土地</option><option>収益物件</option></select>
       </label>
       <label>価格
         <select id="f-price">
@@ -30,6 +30,7 @@
           <option value="new">新着順</option>
           <option value="asc">価格が安い順</option>
           <option value="desc">価格が高い順</option>
+          <option value="yield">利回りが高い順</option>
         </select>
       </label>
     </div>
@@ -55,6 +56,7 @@
     }
     if ($s.value === "asc") list.sort((a, b) => a.price - b.price);
     else if ($s.value === "desc") list.sort((a, b) => b.price - a.price);
+    else if ($s.value === "yield") list.sort((a, b) => (grossYield(b) ?? -1) - (grossYield(a) ?? -1));
     else list.sort((a, b) => (b.isNew - a.isNew));
     document.getElementById("count").textContent = `該当物件：${list.length}件`;
     document.getElementById("list").innerHTML = list.length

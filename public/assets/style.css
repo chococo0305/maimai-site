@@ -70,6 +70,8 @@ section { padding: 64px 0; }
 .thumb.house { background: linear-gradient(135deg, #7aa07a, #4f7a5a); }
 .thumb.mansion { background: linear-gradient(135deg, #7d93b5, #4b6489); }
 .thumb.land { background: linear-gradient(135deg, #c2a878, #957a4b); }
+.thumb.invest { background: linear-gradient(135deg, #b0817f, #7d4f57); }
+.yield-badge { display: inline-block; margin-left: 10px; font-size: .8rem; font-weight: 700; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 999px; vertical-align: middle; }
 
 /* features */
 .features { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
