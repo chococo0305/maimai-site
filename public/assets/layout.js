@@ -9,7 +9,9 @@ const COMPANY = {
 };
 
 (function () {
-  const page = location.pathname.split("/").pop() || "index.html";
+  // Cloudflare では /properties.html が /properties になるため .html の有無を吸収する
+  let page = location.pathname.split("/").pop() || "index";
+  if (!page.endsWith(".html")) page += ".html";
   const links = [
     ["index.html", "トップ"],
     ["properties.html", "物件を探す"],
