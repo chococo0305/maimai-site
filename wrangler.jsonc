@@ -3,6 +3,8 @@
   "name": "reanken03",
   "main": "src/index.js",
   "compatibility_date": "2025-12-01",
+  // 〇〇.workers.dev のアドレスで公開する
+  "workers_dev": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
