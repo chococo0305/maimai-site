@@ -1,9 +1,21 @@
-// Cloudflare Pages Functions: POST /api/inquiry
-// 問い合わせ・査定依頼を受け付けます。
-// Cloudflareの管理画面で KV名前空間 を作成し、変数名「INQUIRIES」でこのPagesプロジェクトに
+// Cloudflare Worker
+// ・/api/inquiry への POST でお問い合わせ・査定依頼を受け付けます
+// ・それ以外は public/ フォルダのページをそのまま返します
+// Cloudflareの管理画面で KV名前空間 を作成し、変数名「INQUIRIES」でこのWorkerに
 // バインドすると、送信内容がKVに保存されます（未設定の場合は受付のみ行いログに出力）。
 
-export async function onRequestPost({ request, env }) {
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/inquiry") {
+      if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405);
+      return handleInquiry(request, env);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
+
+async function handleInquiry(request, env) {
   let data;
   try {
     data = await request.json();
