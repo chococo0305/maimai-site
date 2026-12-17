@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無料売却査定｜まいまい不動産</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>無料売却査定</h1><p>最短翌日に査定結果をご連絡します</p></div></div>
+
+<section>
+  <div class="container">
+    <form class="form" id="assessment-form">
+      <h2 style="margin-top:0;color:var(--navy)">物件情報</h2>
+      <div class="form-row">
+        <label>物件種別<span class="req">必須</span></label>
+        <select name="propertyType" required>
+          <option value="">選択してください</option><option>戸建て</option><option>マンション</option><option>土地</option><option>その他</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>物件所在地<span class="req">必須</span></label>
+        <input name="propertyAddress" required placeholder="例）東京都〇〇区〇〇1-2-3">
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>土地面積（㎡）</label><input name="landArea" inputmode="decimal"></div>
+        <div class="form-row"><label>建物・専有面積（㎡）</label><input name="buildingArea" inputmode="decimal"></div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row"><label>間取り</label><input name="layout" placeholder="例）3LDK"></div>
+        <div class="form-row"><label>築年数</label><input name="age" placeholder="例）15年"></div>
+      </div>
+      <div class="form-row">
+        <label>売却希望時期</label>
+        <select name="timing"><option>未定・相場を知りたい</option><option>3ヶ月以内</option><option>半年以内</option><option>1年以内</option></select>
+      </div>
+
+      <h2 style="color:var(--navy)">お客様情報</h2>
+      <div class="form-2col">
+        <div class="form-row"><label>お名前<span class="req">必須</span></label><input name="name" required></div>
+        <div class="form-row"><label>電話番号<span class="req">必須</span></label><input name="tel" type="tel" required></div>
+      </div>
+      <div class="form-row"><label>メールアドレス<span class="req">必須</span></label><input name="email" type="email" required></div>
+      <div class="form-row"><label>ご要望・備考</label><textarea name="message" placeholder="訪問査定希望、連絡希望時間帯など"></textarea></div>
+      <div class="form-row">
+        <label style="font-weight:400"><input type="checkbox" name="agree" value="yes" required style="width:auto"> 個人情報の取り扱いに同意する</label>
+      </div>
+      <button class="btn btn-accent" type="submit" style="width:100%;padding:14px">査定を依頼する（無料）</button>
+      <div class="form-msg"></div>
+    </form>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script>bindForm("assessment-form", "売却査定");</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まいまい不動産｜住まいの購入・売却</title>
+<meta name="description" content="まいまい不動産は戸建て・マンション・土地の売買を仲介する地域密着の不動産会社です。無料売却査定も受付中。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="hero">
+  <div class="container">
+    <h1>住まいの「買う」と「売る」を、<br>まっすぐ、ていねいに。</h1>
+    <p>戸建て・マンション・土地の売買を、地域を知り尽くしたスタッフがサポートします。</p>
+    <div class="actions">
+      <a class="btn btn-accent" href="properties.html">物件を探す</a>
+      <a class="btn btn-outline" href="assessment.html">無料で売却査定</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2 class="section-title"><span>NEW ARRIVALS</span>新着物件</h2>
+    <div class="grid" id="new-list"></div>
+    <p style="text-align:center;margin-top:32px"><a class="btn" href="properties.html">すべての物件を見る</a></p>
+  </div>
+</section>
+
+<section style="background:#fff">
+  <div class="container">
+    <h2 class="section-title"><span>OUR STRENGTHS</span>選ばれる理由</h2>
+    <div class="features">
+      <div class="feature"><div class="num">01</div><h3>地域密着の情報力</h3><p>地元で培ったネットワークで、ネットに出る前の物件情報もご紹介します。</p></div>
+      <div class="feature"><div class="num">02</div><h3>根拠ある査定価格</h3><p>周辺の成約事例と市場動向をもとに、売れる価格をわかりやすくご説明します。</p></div>
+      <div class="feature"><div class="num">03</div><h3>引き渡し後も安心</h3><p>住宅ローン・税金・リフォームのご相談まで、売買後も継続してサポートします。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>ご所有の不動産、いくらで売れるか知りませんか？</h2>
+    <p>査定は無料。売却を決めていなくてもお気軽にご依頼ください。</p>
+    <a class="btn btn-accent" href="assessment.html">無料売却査定を依頼する</a>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script src="assets/properties.js"></script>
+<script>
+  document.getElementById("new-list").innerHTML =
+    PROPERTIES.filter(p => p.isNew).slice(0, 3).map(cardHTML).join("");
+</script>
+</body>
+</html>

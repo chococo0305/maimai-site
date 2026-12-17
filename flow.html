@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>売買の流れ・よくある質問｜まいまい不動産</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>売買の流れ・よくある質問</h1><p>はじめての方にもわかりやすくご説明します</p></div></div>
+
+<section>
+  <div class="container" style="max-width:860px">
+    <h2 class="section-title"><span>FLOW</span>ご契約までの流れ</h2>
+    <div class="tabs">
+      <button class="active" data-tab="buy">購入の流れ</button>
+      <button data-tab="sell">売却の流れ</button>
+    </div>
+
+    <ol class="flow" id="buy">
+      <li><h3>ご相談・物件探し</h3><p>ご希望の条件やご予算をお伺いし、物件をご紹介します。</p></li>
+      <li><h3>資金計画・ローン事前審査</h3><p>無理のない返済計画を一緒に考え、住宅ローンの事前審査を行います。</p></li>
+      <li><h3>現地見学</h3><p>気になる物件をご案内します。周辺環境もあわせてご確認ください。</p></li>
+      <li><h3>購入申込み・条件交渉</h3><p>価格や引渡し時期などの条件を売主様と調整します。</p></li>
+      <li><h3>重要事項説明・売買契約</h3><p>宅地建物取引士が重要事項をご説明し、売買契約を締結します。</p></li>
+      <li><h3>決済・お引渡し</h3><p>残代金のお支払いと登記手続きを行い、鍵をお渡しします。</p></li>
+    </ol>
+
+    <ol class="flow" id="sell" hidden>
+      <li><h3>売却のご相談</h3><p>売却理由やご希望の時期・価格をお伺いします。</p></li>
+      <li><h3>価格査定</h3><p>周辺事例や物件の状態から査定価格をご提示します。</p></li>
+      <li><h3>媒介契約</h3><p>販売をお任せいただく媒介契約を締結します。</p></li>
+      <li><h3>販売活動</h3><p>ポータルサイト掲載や既存顧客へのご紹介で買主様を探します。</p></li>
+      <li><h3>売買契約</h3><p>買主様と条件を調整し、売買契約を締結します。</p></li>
+      <li><h3>決済・お引渡し</h3><p>代金を受領し、物件をお引渡しします。確定申告のご相談も承ります。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section style="background:#fff">
+  <div class="container" style="max-width:860px">
+    <h2 class="section-title"><span>FAQ</span>よくある質問</h2>
+    <details><summary>査定だけでも依頼できますか？</summary><p>はい、可能です。売却を決めていない段階でもお気軽にご依頼ください。査定は無料です。</p></details>
+    <details><summary>仲介手数料はいくらですか？</summary><p>宅地建物取引業法で定められた上限額（売買価格400万円超の場合：売買価格×3%＋6万円＋消費税）の範囲内でいただいております。</p></details>
+    <details><summary>住宅ローンの相談もできますか？</summary><p>はい。提携金融機関のご紹介や、返済計画のシミュレーションをお手伝いします。</p></details>
+    <details><summary>住みながら売却できますか？</summary><p>可能です。見学日時はご都合に合わせて調整いたします。</p></details>
+    <details><summary>購入時に必要な諸費用はどのくらいですか？</summary><p>一般的に物件価格の6〜10%程度が目安です（登記費用、ローン手数料、仲介手数料、税金など）。個別に概算をお出しします。</p></details>
+    <details><summary>遠方に住んでいても売却できますか？</summary><p>はい。郵送やオンラインでのお手続きにも対応しています。</p></details>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script>
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
+    document.getElementById("buy").hidden = b.dataset.tab !== "buy";
+    document.getElementById("sell").hidden = b.dataset.tab !== "sell";
+  }));
+</script>
+</body>
+</html>

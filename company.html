@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会社概要｜まいまい不動産</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>会社概要</h1><p>COMPANY</p></div></div>
+
+<section>
+  <div class="container" style="max-width:860px">
+    <h2 class="section-title"><span>MESSAGE</span>代表あいさつ</h2>
+    <p>住まいの売買は、人生の中でも大きな決断のひとつです。私たちはお客様一人ひとりの事情に寄り添い、正直でわかりやすいご提案を心がけています。「この会社に任せてよかった」と言っていただけるよう、スタッフ一同誠実に取り組んでまいります。</p>
+    <p style="text-align:right">代表取締役　〇〇 〇〇</p>
+
+    <h2 class="section-title" style="margin-top:56px"><span>PROFILE</span>会社情報</h2>
+    <table class="info-table" id="info"></table>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>お気軽にご相談ください</h2>
+    <p>購入・売却どちらのご相談も承ります。</p>
+    <a class="btn btn-accent" href="contact.html">お問い合わせ</a>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script>
+  const rows = [
+    ["会社名", COMPANY.name + "株式会社"],
+    ["代表者", "代表取締役　〇〇 〇〇"],
+    ["所在地", COMPANY.address],
+    ["電話番号", COMPANY.tel],
+    ["営業時間", COMPANY.hours],
+    ["設立", "20XX年X月"],
+    ["免許番号", "宅地建物取引業 " + COMPANY.license],
+    ["所属団体", "（公社）〇〇県宅地建物取引業協会／（公社）全国宅地建物取引業保証協会"],
+    ["事業内容", "不動産売買の仲介、不動産の売却査定、住宅ローン相談"]
+  ];
+  document.getElementById("info").innerHTML = rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+</script>
+</body>
+</html>

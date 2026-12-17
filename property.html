@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物件詳細｜まいまい不動産</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section>
+  <div class="container" id="detail-root"></div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script src="assets/properties.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get("id");
+  const p = PROPERTIES.find(x => x.id === id);
+  const root = document.getElementById("detail-root");
+
+  if (!p) {
+    root.innerHTML = '<p>物件が見つかりませんでした。</p><p><a href="properties.html">物件一覧へ戻る</a></p>';
+  } else {
+    document.title = p.name + "｜まいまい不動産";
+    const row = (k, v) => v === null || v === "-" ? "" : `<tr><th>${k}</th><td>${v}</td></tr>`;
+    root.innerHTML = `
+      <p class="meta"><a href="properties.html">物件一覧</a> ＞ ${p.name}</p>
+      <div class="detail">
+        <div>
+          ${thumbHTML(p)}
+          <h1 style="margin:20px 0 4px;font-size:1.5rem">${p.name}</h1>
+          <span class="tag">${p.type}</span>${p.isNew ? '<span class="tag new">NEW</span>' : ""}
+          <p>${p.note}</p>
+          <h2 style="color:var(--navy);font-size:1.2rem">物件概要</h2>
+          <table class="spec">
+            ${row("価格", formatPrice(p.price))}
+            ${row("所在地", p.address)}
+            ${row("交通", p.station)}
+            ${row("間取り", p.layout)}
+            ${row("建物面積", p.building && p.building + "㎡")}
+            ${row("土地面積", p.land && p.land + "㎡")}
+            ${row("築年月", p.built)}
+            ${row("構造", p.structure)}
+            ${row("駐車場", p.parking)}
+            ${row("取引態様", "仲介")}
+            ${row("物件番号", p.id.toUpperCase())}
+          </table>
+          <p class="meta">※掲載情報と現況が異なる場合は現況を優先します。</p>
+        </div>
+        <aside class="side-box">
+          <div class="price" style="font-size:1.8rem">${formatPrice(p.price)}</div>
+          <p class="meta">${p.layout !== "-" ? p.layout + "／" : ""}${p.station}</p>
+          <a class="btn" style="width:100%;text-align:center;margin-bottom:10px"
+             href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}">この物件について問い合わせる</a>
+          <a class="btn btn-accent" style="width:100%;text-align:center"
+             href="contact.html?property=${encodeURIComponent(p.id.toUpperCase() + " " + p.name)}&topic=見学">見学を予約する</a>
+          <p style="margin:18px 0 0;text-align:center">お電話でのお問い合わせ<br>
+            <strong style="font-size:1.3rem;color:var(--navy)">${COMPANY.tel}</strong><br>
+            <span class="meta">${COMPANY.hours}</span></p>
+        </aside>
+      </div>`;
+  }
+</script>
+</body>
+</html>

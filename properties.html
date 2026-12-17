@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物件を探す｜まいまい不動産</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>物件を探す</h1><p>戸建て・マンション・土地の売物件一覧</p></div></div>
+
+<section>
+  <div class="container">
+    <div class="filters">
+      <label>種別
+        <select id="f-type"><option value="">すべて</option><option>戸建て</option><option>マンション</option><option>土地</option></select>
+      </label>
+      <label>価格
+        <select id="f-price">
+          <option value="">指定なし</option>
+          <option value="0-3000">3,000万円未満</option>
+          <option value="3000-5000">3,000〜5,000万円</option>
+          <option value="5000-999999">5,000万円以上</option>
+        </select>
+      </label>
+      <label>並び順
+        <select id="f-sort">
+          <option value="new">新着順</option>
+          <option value="asc">価格が安い順</option>
+          <option value="desc">価格が高い順</option>
+        </select>
+      </label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="list"></div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script src="assets/properties.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const $t = document.getElementById("f-type"), $p = document.getElementById("f-price"), $s = document.getElementById("f-sort");
+  if (params.get("type")) $t.value = params.get("type");
+
+  function render() {
+    let list = PROPERTIES.slice();
+    if ($t.value) list = list.filter(p => p.type === $t.value);
+    if ($p.value) {
+      const [min, max] = $p.value.split("-").map(Number);
+      list = list.filter(p => p.price >= min && p.price < max);
+    }
+    if ($s.value === "asc") list.sort((a, b) => a.price - b.price);
+    else if ($s.value === "desc") list.sort((a, b) => b.price - a.price);
+    else list.sort((a, b) => (b.isNew - a.isNew));
+    document.getElementById("count").textContent = `該当物件：${list.length}件`;
+    document.getElementById("list").innerHTML = list.length
+      ? list.map(cardHTML).join("")
+      : "<p>条件に合う物件がありません。条件を変えてお探しください。</p>";
+  }
+  [$t, $p, $s].forEach(el => el.addEventListener("change", render));
+  render();
+</script>
+</body>
+</html>
