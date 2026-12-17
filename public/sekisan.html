@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>積算評価シミュレーション｜まいまい不動産</title>
+<meta name="description" content="路線価をもとに土地・建物の積算価格と、土地建物の価格割合を試算します。">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .calc .form { max-width: none; margin: 0; }
+  .calc h2 { margin: 0 0 16px; color: var(--navy); font-size: 1.15rem; }
+  .unit { display: flex; align-items: center; gap: 8px; }
+  .unit span { white-space: nowrap; color: var(--muted); font-size: .9rem; }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  .hint a { color: var(--navy); }
+  .result { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; position: sticky; top: 90px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .big div { background: #f1ede4; border-radius: 8px; padding: 16px; text-align: center; }
+  .big small { display: block; color: var(--muted); font-size: .8rem; }
+  .big strong { font-size: 1.6rem; color: var(--navy); white-space: nowrap; }
+  .ratio-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; font-size: .85rem; color: #fff; font-weight: 700; }
+  .ratio-bar div { display: grid; place-items: center; min-width: 0; white-space: nowrap; transition: width .2s; }
+  .ratio-bar .land { background: #957a4b; }
+  .ratio-bar .bldg { background: var(--navy); }
+  .legend { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 18px; }
+  .res-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .res-table th, .res-table td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+  .res-table th { text-align: left; font-weight: 400; color: var(--muted); }
+  .res-table td { text-align: right; font-weight: 600; white-space: nowrap; }
+  .res-table tr.total td, .res-table tr.total th { color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--navy); }
+  .note { font-size: .8rem; color: var(--muted); margin-top: 16px; }
+  .from { background: #e8eef5; border-radius: 6px; padding: 10px 14px; margin-bottom: 18px; font-size: .9rem; }
+  .estimate { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .estimate input { width: 140px !important; }
+  .estimate button { padding: 8px 14px; font-size: .85rem; }
+  @media (max-width: 800px) { .calc { grid-template-columns: 1fr; } .result { position: static; } }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="page-title"><div class="container"><h1>積算評価シミュレーション</h1><p>路線価ベースで土地・建物の価格と割合を試算</p></div></div>
+
+<section>
+  <div class="container">
+    <div class="calc">
+      <form class="form" id="calc" onsubmit="return false">
+        <div class="from" id="from" hidden></div>
+
+        <h2>土地</h2>
+        <div class="form-row">
+          <label>路線価</label>
+          <div class="unit"><input name="rosenka" type="number" min="0" step="1" value="200"><span>千円/㎡</span></div>
+          <div class="hint">
+            路線価図の数字（例：「200D」→ 200）を入力。<a href="https://www.rosenka.nta.go.jp/" target="_blank" rel="noopener">国税庁 路線価図で調べる</a>
+          </div>
+          <div class="estimate">
+            <span class="hint" style="margin:0">路線価がない地域は公示地価から推計：</span>
+            <input id="koji" type="number" min="0" step="1000" placeholder="公示地価 円/㎡">
+            <button type="button" class="btn" id="koji-btn">×0.8で入力</button>
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>土地面積（敷地全体）</label>
+            <div class="unit"><input name="land" type="number" min="0" step="0.01" value="150"><span>㎡</span></div>
+          </div>
+          <div class="form-row">
+            <label>持分（敷地権割合）</label>
+            <div class="unit"><input name="share" type="number" min="0" max="100" step="0.001" value="100"><span>%</span></div>
+            <div class="hint">一棟・戸建ては100%。区分マンションは登記簿の敷地権割合</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>補正率</label>
+          <div class="unit"><input name="adj" type="number" min="0" max="200" step="1" value="100"><span>%</span></div>
+          <div class="hint">奥行・不整形・角地などの補正。わからなければ100%（角地は105〜110%程度が目安）</div>
+        </div>
+
+        <h2 style="margin-top:12px">建物</h2>
+        <div class="form-row">
+          <label>構造</label>
+          <select name="structure" id="structure"></select>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>延床面積</label>
+            <div class="unit"><input name="floor" type="number" min="0" step="0.01" value="120"><span>㎡</span></div>
+            <div class="hint">区分マンションは専有面積</div>
+          </div>
+          <div class="form-row">
+            <label>築年数</label>
+            <div class="unit"><input name="age" type="number" min="0" max="150" step="1" value="10"><span>年</span></div>
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>再調達価格（単価）</label>
+            <div class="unit"><input name="unit" type="number" min="0" step="0.5" value="15"><span>万円/㎡</span></div>
+          </div>
+          <div class="form-row">
+            <label>耐用年数</label>
+            <div class="unit"><input name="life" type="number" min="1" max="100" step="1" value="22"><span>年</span></div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:-8px">構造を選ぶと単価・耐用年数（法定耐用年数）が自動で入ります。金融機関ごとに基準は異なるため変更できます。</div>
+
+        <h2 style="margin-top:24px">比較用</h2>
+        <div class="form-row">
+          <label>販売価格</label>
+          <div class="unit"><input name="price" type="number" min="0" step="10" value="5000"><span>万円</span></div>
+        </div>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <div class="big">
+          <div><small>積算価格</small><strong id="r-total">-</strong></div>
+          <div><small>積算 ÷ 販売価格</small><strong id="r-cover">-</strong></div>
+        </div>
+        <div><strong style="font-size:.95rem;color:var(--navy)">土地建物の価格割合</strong></div>
+        <div class="ratio-bar"><div class="land" id="bar-land"></div><div class="bldg" id="bar-bldg"></div></div>
+        <div class="legend"><span>■ 土地 <b id="r-land-pct"></b></span><span>■ 建物 <b id="r-bldg-pct"></b></span></div>
+
+        <table class="res-table">
+          <tr><th>土地評価額</th><td id="r-land"></td></tr>
+          <tr><th style="padding-left:14px;font-size:.85rem" id="r-land-f" colspan="2"></th></tr>
+          <tr><th>建物評価額</th><td id="r-bldg"></td></tr>
+          <tr><th style="padding-left:14px;font-size:.85rem" id="r-bldg-f" colspan="2"></th></tr>
+          <tr class="total"><th>積算価格（合計）</th><td id="r-total2"></td></tr>
+          <tr><th>販売価格を土地建物割合で按分<br><small>（土地 ／ 建物）</small></th><td id="r-split"></td></tr>
+          <tr><th>建物の残存年数</th><td id="r-remain"></td></tr>
+        </table>
+        <p class="note">
+          土地＝路線価×土地面積×持分×補正率<br>
+          建物＝再調達単価×延床面積×（耐用年数−築年数）÷耐用年数<br>
+          ※金融機関の担保評価の考え方に沿った簡易試算です。実際の評価は金融機関・鑑定により異なります。按分した建物価格は減価償却の目安になりますが、税務上の按分は税理士にご確認ください。
+        </p>
+        <a class="btn btn-accent" href="contact.html?topic=購入の相談" style="width:100%;text-align:center">評価・融資について相談する</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="assets/layout.js"></script>
+<script src="assets/properties.js"></script>
+<script>
+  // 構造ごとの再調達単価（万円/㎡）と法定耐用年数（年）。金融機関でよく使われる目安
+  const STRUCTURES = [
+    { name: "木造",                     unit: 15, life: 22 },
+    { name: "軽量鉄骨造（骨格3mm以下）", unit: 15, life: 19 },
+    { name: "軽量鉄骨造（骨格3〜4mm）",  unit: 15, life: 27 },
+    { name: "重量鉄骨造（骨格4mm超）",   unit: 18, life: 34 },
+    { name: "RC造（鉄筋コンクリート）",   unit: 20, life: 47 },
+    { name: "SRC造（鉄骨鉄筋コンクリート）", unit: 20, life: 47 }
+  ];
+  const form = document.getElementById("calc");
+  const sel = document.getElementById("structure");
+  sel.innerHTML = STRUCTURES.map((s, i) => `<option value="${i}">${s.name}</option>`).join("");
+  sel.addEventListener("change", () => {
+    const s = STRUCTURES[sel.value];
+    form.unit.value = s.unit; form.life.value = s.life; calc();
+  });
+
+  function structureIndex(text) {
+    if (/SRC/.test(text)) return 5;
+    if (/RC/.test(text)) return 4;
+    if (/軽量鉄骨/.test(text)) return 2;
+    if (/重量鉄骨|鉄骨造|S造/.test(text)) return 3;
+    return 0;
+  }
+
+  // 物件データから自動入力（?id=物件ID）
+  const p = PROPERTIES.find(x => x.id === new URLSearchParams(location.search).get("id"));
+  if (p) {
+    const box = document.getElementById("from");
+    box.hidden = false;
+    box.innerHTML = `<b>${p.name}</b>（${formatPrice(p.price)}）の情報を入力しました。<a href="property.html?id=${p.id}">物件詳細へ</a>`;
+    form.price.value = p.price;
+    if (p.rosenka) form.rosenka.value = p.rosenka;
+    if (p.siteArea) { form.land.value = p.siteArea; form.share.value = (p.siteShare * 100).toFixed(3); }
+    else if (p.land) { form.land.value = p.land; form.share.value = 100; }
+    if (p.building) form.floor.value = p.building;
+    const y = parseInt(p.built);
+    if (y) form.age.value = Math.max(0, new Date().getFullYear() - y);
+    if (p.structure && p.structure !== "-") sel.value = structureIndex(p.structure);
+    form.unit.value = STRUCTURES[sel.value].unit; form.life.value = STRUCTURES[sel.value].life;
+    if (p.type === "土地") form.floor.value = 0;
+  }
+
+  document.getElementById("koji-btn").addEventListener("click", () => {
+    const v = parseFloat(document.getElementById("koji").value);
+    if (v > 0) { form.rosenka.value = Math.round(v * 0.8 / 1000); calc(); }
+  });
+
+  const n = (name) => Math.max(0, parseFloat(form[name].value) || 0);
+  const man = (v) => Math.round(v).toLocaleString("ja-JP") + "万円";
+  const set = (id, t) => document.getElementById(id).textContent = t;
+
+  function calc() {
+    // 土地（万円）: 路線価(千円/㎡)÷10 = 万円/㎡
+    const land = n("rosenka") / 10 * n("land") * n("share") / 100 * n("adj") / 100;
+    const life = Math.max(1, n("life")), remain = Math.max(0, life - n("age"));
+    const bldg = n("unit") * n("floor") * remain / life;
+    const total = land + bldg, price = n("price");
+    const lp = total ? land / total * 100 : 0, bp = total ? 100 - lp : 0;
+
+    set("r-total", man(total));
+    set("r-total2", man(total));
+    set("r-cover", price ? (total / price * 100).toFixed(0) + "%" : "-");
+    set("r-land", man(land));
+    set("r-bldg", man(bldg));
+    set("r-land-f", `${n("rosenka")}千円 × ${n("land")}㎡ × 持分${n("share")}% × 補正${n("adj")}%`);
+    set("r-bldg-f", `${n("unit")}万円 × ${n("floor")}㎡ × 残存${remain}年／${life}年`);
+    set("r-land-pct", lp.toFixed(1) + "%");
+    set("r-bldg-pct", bp.toFixed(1) + "%");
+    const bl = document.getElementById("bar-land"), bb = document.getElementById("bar-bldg");
+    bl.style.width = lp + "%"; bb.style.width = bp + "%";
+    bl.textContent = lp >= 12 ? "土地 " + lp.toFixed(0) + "%" : "";
+    bb.textContent = bp >= 12 ? "建物 " + bp.toFixed(0) + "%" : "";
+    set("r-split", total && price ? `${man(price * lp / 100)} ／ ${man(price * bp / 100)}` : "-");
+    set("r-remain", remain ? remain + "年" : "0年（耐用年数超過）");
+  }
+  form.addEventListener("input", calc);
+  calc();
+</script>
+</body>
+</html>

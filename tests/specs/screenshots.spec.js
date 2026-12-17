@@ -1,7 +1,7 @@
 // 全ページのスクリーンショットを tests/screenshots/ に保存する（見た目の確認用）
 const { test } = require("@playwright/test");
 
-const PAGES = ["/", "/properties", "/property?id=r001", "/yield", "/assessment", "/flow", "/company", "/contact"];
+const PAGES = ["/", "/properties", "/property?id=r001", "/yield", "/sekisan?id=r001","/assessment", "/flow", "/company", "/contact"];
 
 for (const path of PAGES) {
   test(`スクリーンショット ${path}`, async ({ page }, info) => {

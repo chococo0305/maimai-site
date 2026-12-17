@@ -5,6 +5,7 @@ const PAGES = [
   ["/", "まいまい不動産"],
   ["/properties", "物件を探す"],
   ["/yield", "利回り計算"],
+  ["/sekisan", "積算評価"],
   ["/assessment", "無料売却査定"],
   ["/flow", "売買の流れ"],
   ["/company", "会社概要"],
@@ -78,6 +79,49 @@ test.describe("収益物件 → 利回り計算", () => {
     await expect(page.locator("#r-gross")).toHaveText("12.00%");
     await page.fill("input[name=loan]", "0");
     await expect(page.locator("#r-debt")).toHaveText("0万円");
+  });
+});
+
+test.describe("積算評価", () => {
+  test("一棟アパート: 物件データから自動入力され、積算と割合が出る", async ({ page }) => {
+    await page.goto("/property?id=r001");
+    await page.getByRole("link", { name: "積算評価・土地建物割合を見る" }).click();
+    await expect(page).toHaveURL(/sekisan\?id=r001/);
+    await expect(page.locator("input[name=rosenka]")).toHaveValue("210");
+    await expect(page.locator("input[name=land]")).toHaveValue("198.3");
+    await expect(page.locator("#structure")).toHaveValue("0"); // 木造
+    // 土地 210千円×198.3㎡ = 4164.3万円
+    await expect(page.locator("#r-land")).toHaveText("4,164万円");
+    await expect(page.locator("#r-land-pct")).not.toHaveText("0.0%");
+  });
+
+  test("手入力で計算できる（木造・新築・路線価100千円）", async ({ page }) => {
+    await page.goto("/sekisan");
+    await page.fill("input[name=rosenka]", "100");
+    await page.fill("input[name=land]", "100");
+    await page.fill("input[name=share]", "100");
+    await page.fill("input[name=adj]", "100");
+    await page.fill("input[name=floor]", "100");
+    await page.fill("input[name=age]", "0");
+    await page.fill("input[name=price]", "3000");
+    // 土地 1000万、建物 15万×100㎡ = 1500万 → 合計2500万、土地40%
+    await expect(page.locator("#r-total")).toHaveText("2,500万円");
+    await expect(page.locator("#r-land-pct")).toHaveText("40.0%");
+    await expect(page.locator("#r-cover")).toHaveText("83%");
+  });
+
+  test("区分マンションは敷地権割合で土地を計算する", async ({ page }) => {
+    await page.goto("/sekisan?id=r002");
+    // 480千円 × 520㎡ × 1.05% = 262万円
+    await expect(page.locator("#r-land")).toHaveText("262万円");
+    await expect(page.locator("#structure")).toHaveValue("4"); // RC
+  });
+
+  test("公示地価から路線価を推計できる", async ({ page }) => {
+    await page.goto("/sekisan");
+    await page.fill("#koji", "300000");
+    await page.click("#koji-btn");
+    await expect(page.locator("input[name=rosenka]")).toHaveValue("240");
   });
 });
 
